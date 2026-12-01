@@ -5,7 +5,6 @@ import type { OfferListParams } from './offersApi';
 import type { RenewalListParams } from './renewalsApi';
 
 export const queryKeys = {
-  currentUser: ['current-user'] as const,
   customers: {
     all: ['customers'] as const,
     search: (params: CustomerSearchParams) => ['customers', 'search', params] as const,

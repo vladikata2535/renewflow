@@ -38,7 +38,7 @@ import {
 } from './useRenewalMutations';
 import { useRenewal } from './useRenewalQueries';
 
-export const WIZARD_STEPS = ['Choose offer', 'Review', 'Contract', 'Signature'] as const;
+const WIZARD_STEPS = ['Choose offer', 'Review', 'Contract', 'Signature'] as const;
 
 const CHOOSE_OFFER = 0;
 const REVIEW = 1;

@@ -2,7 +2,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { tokenStorage } from '../auth/tokenStorage';
 import type { TokenResponse } from '../types/auth';
 
-export const API_BASE_URL = '/api/v1';
+const API_BASE_URL = '/api/v1';
 
 const ENDPOINTS_WITHOUT_REFRESH = ['/auth/login', '/auth/refresh'];
 

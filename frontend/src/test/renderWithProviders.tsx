@@ -13,7 +13,7 @@ interface RenderOptions {
   auth?: Partial<AuthContextValue>;
 }
 
-export function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
+function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
     status: 'anonymous',
     user: null,

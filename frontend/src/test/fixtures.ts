@@ -7,7 +7,7 @@ import type { Renewal } from '../types/renewal';
 
 export const agent: CurrentUser = { username: 'agent', fullName: 'Mira Dimova', role: 'AGENT' };
 
-export const activeContract: Contract = {
+const activeContract: Contract = {
   id: 1,
   planCode: 'NOVA_M',
   planName: 'Nova M',
@@ -17,7 +17,7 @@ export const activeContract: Contract = {
   monthlyPrice: 14.99,
 };
 
-export const loyaltyOffer: Offer = {
+const loyaltyOffer: Offer = {
   id: 2,
   name: 'Nova L Loyalty 24',
   planId: 3,
@@ -35,7 +35,7 @@ export const loyaltyOffer: Offer = {
   validTo: '2027-03-31',
 };
 
-export const basicOffer: Offer = {
+const basicOffer: Offer = {
   ...loyaltyOffer,
   id: 5,
   name: 'Nova S Basic 12',
