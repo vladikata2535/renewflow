@@ -40,28 +40,28 @@ export function RenewalsPerDayChart({ data }: { data: DailyCount[] }) {
             <Tooltip labelFormatter={(label) => formatDay(String(label))} />
             <Legend />
             <Line
-              type="monotone"
+              type="linear"
               dataKey="created"
               name="Created"
               stroke={theme.palette.primary.main}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 2 }}
             />
             <Line
-              type="monotone"
+              type="linear"
               dataKey="signed"
               name="Signed"
               stroke={theme.palette.success.main}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 2 }}
             />
             <Line
-              type="monotone"
+              type="linear"
               dataKey="cancelled"
               name="Cancelled"
               stroke={theme.palette.grey[500]}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>
