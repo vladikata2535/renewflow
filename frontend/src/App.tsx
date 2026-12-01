@@ -5,6 +5,7 @@ import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
 import { AuditLogPage } from './features/audit/AuditLogPage';
 import { CustomerDetailsPage } from './features/customers/CustomerDetailsPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 import { OffersPage } from './features/offers/OffersPage';
 import { RenewalDetailsPage } from './features/renewals/RenewalDetailsPage';
@@ -26,6 +27,7 @@ export function App() {
           <Route path="admin" element={<ProtectedRoute requiredRole="ADMIN" />}>
             <Route path="offers" element={<OffersPage />} />
             <Route path="audit" element={<AuditLogPage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
