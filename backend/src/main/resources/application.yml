@@ -7,6 +7,14 @@ spring:
   threads:
     virtual:
       enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/renewflow}
+    username: ${DB_USERNAME:renewflow}
+    password: ${DB_PASSWORD:renewflow}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
 
 management:
   endpoints:
