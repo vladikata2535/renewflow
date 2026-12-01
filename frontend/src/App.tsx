@@ -1,9 +1,19 @@
-import { Box, Typography } from '@mui/material';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { LoginPage } from './auth/LoginPage';
+import { ProtectedRoute } from './auth/ProtectedRoute';
+import { AppLayout } from './components/AppLayout';
+import { NotFound } from './components/NotFound';
 
 export function App() {
   return (
-    <Box sx={{ p: 4 }}>
-      <Typography variant="h4">RenewFlow</Typography>
-    </Box>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Navigate to="/customers" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+    </Routes>
   );
 }
