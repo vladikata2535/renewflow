@@ -5,6 +5,7 @@ import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
 import { CustomerDetailsPage } from './features/customers/CustomerDetailsPage';
 import { CustomersPage } from './features/customers/CustomersPage';
+import { OffersPage } from './features/offers/OffersPage';
 import { RenewalDetailsPage } from './features/renewals/RenewalDetailsPage';
 import { RenewalsPage } from './features/renewals/RenewalsPage';
 import { RenewalWizardPage } from './features/renewals/RenewalWizardPage';
@@ -21,6 +22,9 @@ export function App() {
           <Route path="customers/:customerId/renew" element={<RenewalWizardPage />} />
           <Route path="renewals" element={<RenewalsPage />} />
           <Route path="renewals/:renewalId" element={<RenewalDetailsPage />} />
+          <Route path="admin" element={<ProtectedRoute requiredRole="ADMIN" />}>
+            <Route path="offers" element={<OffersPage />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
