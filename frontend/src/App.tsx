@@ -3,6 +3,7 @@ import { LoginPage } from './auth/LoginPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
+import { AuditLogPage } from './features/audit/AuditLogPage';
 import { CustomerDetailsPage } from './features/customers/CustomerDetailsPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 import { OffersPage } from './features/offers/OffersPage';
@@ -24,6 +25,7 @@ export function App() {
           <Route path="renewals/:renewalId" element={<RenewalDetailsPage />} />
           <Route path="admin" element={<ProtectedRoute requiredRole="ADMIN" />}>
             <Route path="offers" element={<OffersPage />} />
+            <Route path="audit" element={<AuditLogPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
