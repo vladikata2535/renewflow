@@ -12,6 +12,9 @@ import com.vdobrev.renewflow.document.ContractNumberGenerator;
 import com.vdobrev.renewflow.eligibility.EligibilityService;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.lang.Nullable;
@@ -31,6 +34,7 @@ class RenewalService {
     private final ContractNumberGenerator contractNumbers;
     private final ContractDocumentService documents;
     private final RenewalMapper mapper;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RenewalService(
@@ -42,6 +46,7 @@ class RenewalService {
             ContractNumberGenerator contractNumbers,
             ContractDocumentService documents,
             RenewalMapper mapper,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.renewals = renewals;
         this.customerService = customerService;
@@ -51,6 +56,7 @@ class RenewalService {
         this.contractNumbers = contractNumbers;
         this.documents = documents;
         this.mapper = mapper;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -67,6 +73,7 @@ class RenewalService {
         var previousContract = assessment.contractInScope().orElseThrow();
         var renewal = renewals.save(RenewalRequest.draft(
                 customer, previousContract, offer, currentUser.user(), clock.instant()));
+        publish(RenewalEvent.Type.CREATED, renewal, Map.of("previousContractId", previousContract.getId()));
         return mapper.toResponse(renewal);
     }
 
@@ -92,6 +99,7 @@ class RenewalService {
         var document = RenewalDocuments.describe(renewal, contractNumber, LocalDate.now(clock));
         var documentPath = documents.generate(document);
         renewal.markDocumentGenerated(contractNumber, documentPath, clock.instant());
+        publish(RenewalEvent.Type.DOCUMENT_GENERATED, renewal, Map.of("contractNumber", contractNumber));
         return mapper.toResponse(renewal);
     }
 
@@ -114,6 +122,9 @@ class RenewalService {
         var newContract = contractService.replace(
                 previous, offer.getPlan(), term.startDate(), term.endDate(), offer.getEffectiveMonthlyPrice());
         renewal.markSigned(newContract, clock.instant());
+        publish(RenewalEvent.Type.SIGNED, renewal, Map.of(
+                "newContractId", newContract.getId(),
+                "replacedContractId", previous.getId()));
         return mapper.toResponse(renewal);
     }
 
@@ -122,7 +133,16 @@ class RenewalService {
         var renewal = load(id);
         RenewalTransitions.require(renewal.getStatus(), RenewalStatus.CANCELLED);
         renewal.cancel(request.reason().strip(), clock.instant());
+        publish(RenewalEvent.Type.CANCELLED, renewal, Map.of("reason", renewal.getCancelReason()));
         return mapper.toResponse(renewal);
+    }
+
+    private void publish(RenewalEvent.Type type, RenewalRequest renewal, Map<String, Object> extraDetails) {
+        var details = new HashMap<String, Object>(extraDetails);
+        details.put("customerNumber", renewal.getCustomer().getCustomerNumber());
+        details.put("offerId", renewal.getOffer().getId());
+        details.put("status", renewal.getStatus().name());
+        events.publishEvent(new RenewalEvent(type, renewal.getId(), currentUser.username(), details));
     }
 
     private RenewalRequest load(Long id) {
