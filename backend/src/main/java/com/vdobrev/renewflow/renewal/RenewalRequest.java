@@ -74,6 +74,13 @@ public class RenewalRequest {
         return renewal;
     }
 
+    void markDocumentGenerated(String contractNumber, String documentPath, Instant at) {
+        this.status = RenewalStatus.PENDING_SIGNATURE;
+        this.contractNumber = contractNumber;
+        this.documentPath = documentPath;
+        this.documentGeneratedAt = at;
+    }
+
     void cancel(String reason, Instant at) {
         this.status = RenewalStatus.CANCELLED;
         this.cancelReason = reason;

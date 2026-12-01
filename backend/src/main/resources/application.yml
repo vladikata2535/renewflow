@@ -25,6 +25,8 @@ renewflow:
   eligibility:
     renewal-window-days: ${ELIGIBILITY_RENEWAL_WINDOW_DAYS:60}
     expired-grace-days: ${ELIGIBILITY_EXPIRED_GRACE_DAYS:90}
+  documents:
+    storage-path: ${DOCUMENT_STORAGE_PATH:./data/documents}
 
 management:
   endpoints:

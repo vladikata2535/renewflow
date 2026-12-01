@@ -2,6 +2,7 @@ package com.vdobrev.renewflow.eligibility;
 
 import com.vdobrev.renewflow.common.RenewflowProperties;
 import com.vdobrev.renewflow.contract.ContractStatus;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -15,7 +16,8 @@ final class EligibilityFixtures {
     static final RenewflowProperties PROPERTIES = new RenewflowProperties(
             new RenewflowProperties.Jwt("unit-test-jwt-secret-0123456789abcdef", "renewflow",
                     Duration.ofMinutes(15), Duration.ofDays(7)),
-            new RenewflowProperties.Eligibility(60, 90));
+            new RenewflowProperties.Eligibility(60, 90),
+            new RenewflowProperties.Documents(Path.of("build-documents")));
 
     private EligibilityFixtures() {
     }

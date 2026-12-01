@@ -6,8 +6,11 @@ import com.vdobrev.renewflow.common.ErrorCode;
 import com.vdobrev.renewflow.common.PageResponse;
 import com.vdobrev.renewflow.common.ResourceNotFoundException;
 import com.vdobrev.renewflow.customer.CustomerService;
+import com.vdobrev.renewflow.document.ContractDocumentService;
+import com.vdobrev.renewflow.document.ContractNumberGenerator;
 import com.vdobrev.renewflow.eligibility.EligibilityService;
 import java.time.Clock;
+import java.time.LocalDate;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.lang.Nullable;
@@ -23,6 +26,8 @@ class RenewalService {
     private final CustomerService customerService;
     private final EligibilityService eligibilityService;
     private final CurrentUser currentUser;
+    private final ContractNumberGenerator contractNumbers;
+    private final ContractDocumentService documents;
     private final RenewalMapper mapper;
     private final Clock clock;
 
@@ -31,12 +36,16 @@ class RenewalService {
             CustomerService customerService,
             EligibilityService eligibilityService,
             CurrentUser currentUser,
+            ContractNumberGenerator contractNumbers,
+            ContractDocumentService documents,
             RenewalMapper mapper,
             Clock clock) {
         this.renewals = renewals;
         this.customerService = customerService;
         this.eligibilityService = eligibilityService;
         this.currentUser = currentUser;
+        this.contractNumbers = contractNumbers;
+        this.documents = documents;
         this.mapper = mapper;
         this.clock = clock;
     }
@@ -67,6 +76,28 @@ class RenewalService {
         var pageable = PageRequest.of(page, size, NEWEST_FIRST);
         var result = status == null ? renewals.findAllWithSummary(pageable) : renewals.findByStatus(status, pageable);
         return PageResponse.from(result, mapper::toSummary);
+    }
+
+    @Transactional
+    public RenewalResponse generateDocument(Long id) {
+        var renewal = load(id);
+        RenewalTransitions.require(renewal.getStatus(), RenewalStatus.PENDING_SIGNATURE);
+        var contractNumber = renewal.getContractNumber() != null
+                ? renewal.getContractNumber()
+                : contractNumbers.next();
+        var document = RenewalDocuments.describe(renewal, contractNumber, LocalDate.now(clock));
+        var documentPath = documents.generate(document);
+        renewal.markDocumentGenerated(contractNumber, documentPath, clock.instant());
+        return mapper.toResponse(renewal);
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentFile document(Long id) {
+        var renewal = load(id);
+        if (renewal.getDocumentPath() == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "Renewal " + id + " has no generated contract document");
+        }
+        return new DocumentFile(renewal.getContractNumber() + ".pdf", documents.read(renewal.getDocumentPath()));
     }
 
     @Transactional

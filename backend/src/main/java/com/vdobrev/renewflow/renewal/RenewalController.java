@@ -5,6 +5,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.net.URI;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,6 +45,21 @@ class RenewalController {
     @GetMapping("/{id}")
     RenewalResponse get(@PathVariable Long id) {
         return renewalService.get(id);
+    }
+
+    @PostMapping("/{id}/document")
+    RenewalResponse generateDocument(@PathVariable Long id) {
+        return renewalService.generateDocument(id);
+    }
+
+    @GetMapping("/{id}/document")
+    ResponseEntity<byte[]> document(@PathVariable Long id) {
+        var file = renewalService.document(id);
+        var disposition = ContentDisposition.inline().filename(file.fileName()).build();
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .body(file.content());
     }
 
     @PostMapping("/{id}/cancel")

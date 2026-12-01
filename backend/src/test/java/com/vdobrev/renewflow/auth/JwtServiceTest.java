@@ -10,6 +10,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.vdobrev.renewflow.common.BusinessException;
 import com.vdobrev.renewflow.common.ErrorCode;
 import com.vdobrev.renewflow.common.RenewflowProperties;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,7 +29,8 @@ class JwtServiceTest {
     private static final RenewflowProperties PROPERTIES = new RenewflowProperties(
             new RenewflowProperties.Jwt("unit-test-jwt-secret-0123456789abcdef", "renewflow",
                     Duration.ofMinutes(15), Duration.ofDays(7)),
-            new RenewflowProperties.Eligibility(60, 90));
+            new RenewflowProperties.Eligibility(60, 90),
+            new RenewflowProperties.Documents(Path.of("build-documents")));
 
     private final AppUser agent = agent();
 
