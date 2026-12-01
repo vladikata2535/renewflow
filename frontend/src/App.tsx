@@ -3,6 +3,7 @@ import { LoginPage } from './auth/LoginPage';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
+import { CustomerDetailsPage } from './features/customers/CustomerDetailsPage';
 import { CustomersPage } from './features/customers/CustomersPage';
 
 export function App() {
@@ -13,6 +14,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<Navigate to="/customers" replace />} />
           <Route path="customers" element={<CustomersPage />} />
+          <Route path="customers/:customerId" element={<CustomerDetailsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
