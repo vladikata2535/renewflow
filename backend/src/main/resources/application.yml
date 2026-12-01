@@ -16,6 +16,13 @@ spring:
     hibernate:
       ddl-auto: validate
 
+renewflow:
+  jwt:
+    secret: ${JWT_SECRET:local-development-jwt-secret-change-me-0123456789}
+    issuer: renewflow
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:7d}
+
 management:
   endpoints:
     web:

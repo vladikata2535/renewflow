@@ -12,6 +12,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.Nullable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -41,6 +42,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
         log.warn("Rejected request that violates a data constraint: {}", exception.getMostSpecificCause().getMessage());
         return ProblemDetails.of(ErrorCode.CONFLICT, "The request conflicts with existing data");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail handleAccessDenied(AccessDeniedException exception) {
+        return ProblemDetails.of(ErrorCode.ACCESS_DENIED, "You are not allowed to perform this action");
     }
 
     @ExceptionHandler(Exception.class)
