@@ -2,6 +2,7 @@ package com.vdobrev.renewflow.audit;
 
 import com.vdobrev.renewflow.common.DateRange;
 import com.vdobrev.renewflow.common.PageResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Admin: audit log")
 @RequestMapping("/api/v1/admin/audit-events")
 class AdminAuditController {
 

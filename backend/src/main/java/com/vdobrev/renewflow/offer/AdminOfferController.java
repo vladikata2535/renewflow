@@ -1,9 +1,10 @@
 package com.vdobrev.renewflow.offer;
 
 import com.vdobrev.renewflow.common.PageResponse;
-import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Admin: offers and plans")
 @RequestMapping("/api/v1/admin")
 class AdminOfferController {
 
