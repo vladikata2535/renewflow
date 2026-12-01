@@ -62,6 +62,11 @@ class RenewalController {
                 .body(file.content());
     }
 
+    @PostMapping("/{id}/sign")
+    RenewalResponse sign(@PathVariable Long id) {
+        return renewalService.sign(id);
+    }
+
     @PostMapping("/{id}/cancel")
     RenewalResponse cancel(@PathVariable Long id, @Valid @RequestBody CancelRenewalRequest request) {
         return renewalService.cancel(id, request);

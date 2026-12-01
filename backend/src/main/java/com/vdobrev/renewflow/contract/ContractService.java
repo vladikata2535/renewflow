@@ -1,5 +1,8 @@
 package com.vdobrev.renewflow.contract;
 
+import com.vdobrev.renewflow.offer.Plan;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,5 +26,11 @@ public class ContractService {
     @Transactional(readOnly = true)
     public List<ContractResponse> contractResponsesOf(Long customerId) {
         return contractsOf(customerId).stream().map(mapper::toResponse).toList();
+    }
+
+    @Transactional
+    public Contract replace(Contract previous, Plan plan, LocalDate startDate, LocalDate endDate, BigDecimal price) {
+        previous.markReplaced();
+        return contracts.save(new Contract(previous.getCustomer(), plan, startDate, endDate, price));
     }
 }

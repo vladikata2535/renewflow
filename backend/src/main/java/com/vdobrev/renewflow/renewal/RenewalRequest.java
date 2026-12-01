@@ -81,6 +81,12 @@ public class RenewalRequest {
         this.documentGeneratedAt = at;
     }
 
+    void markSigned(Contract signedContract, Instant at) {
+        this.status = RenewalStatus.SIGNED;
+        this.newContract = signedContract;
+        this.signedAt = at;
+    }
+
     void cancel(String reason, Instant at) {
         this.status = RenewalStatus.CANCELLED;
         this.cancelReason = reason;

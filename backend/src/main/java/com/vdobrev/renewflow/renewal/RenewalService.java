@@ -5,6 +5,7 @@ import com.vdobrev.renewflow.common.BusinessException;
 import com.vdobrev.renewflow.common.ErrorCode;
 import com.vdobrev.renewflow.common.PageResponse;
 import com.vdobrev.renewflow.common.ResourceNotFoundException;
+import com.vdobrev.renewflow.contract.ContractService;
 import com.vdobrev.renewflow.customer.CustomerService;
 import com.vdobrev.renewflow.document.ContractDocumentService;
 import com.vdobrev.renewflow.document.ContractNumberGenerator;
@@ -24,6 +25,7 @@ class RenewalService {
 
     private final RenewalRepository renewals;
     private final CustomerService customerService;
+    private final ContractService contractService;
     private final EligibilityService eligibilityService;
     private final CurrentUser currentUser;
     private final ContractNumberGenerator contractNumbers;
@@ -34,6 +36,7 @@ class RenewalService {
     RenewalService(
             RenewalRepository renewals,
             CustomerService customerService,
+            ContractService contractService,
             EligibilityService eligibilityService,
             CurrentUser currentUser,
             ContractNumberGenerator contractNumbers,
@@ -42,6 +45,7 @@ class RenewalService {
             Clock clock) {
         this.renewals = renewals;
         this.customerService = customerService;
+        this.contractService = contractService;
         this.eligibilityService = eligibilityService;
         this.currentUser = currentUser;
         this.contractNumbers = contractNumbers;
@@ -98,6 +102,19 @@ class RenewalService {
             throw new BusinessException(ErrorCode.NOT_FOUND, "Renewal " + id + " has no generated contract document");
         }
         return new DocumentFile(renewal.getContractNumber() + ".pdf", documents.read(renewal.getDocumentPath()));
+    }
+
+    @Transactional
+    public RenewalResponse sign(Long id) {
+        var renewal = load(id);
+        RenewalTransitions.require(renewal.getStatus(), RenewalStatus.SIGNED);
+        var offer = renewal.getOffer();
+        var previous = renewal.getPreviousContract();
+        var term = RenewalTerm.following(previous.getEndDate(), offer.getDurationMonths(), LocalDate.now(clock));
+        var newContract = contractService.replace(
+                previous, offer.getPlan(), term.startDate(), term.endDate(), offer.getEffectiveMonthlyPrice());
+        renewal.markSigned(newContract, clock.instant());
+        return mapper.toResponse(renewal);
     }
 
     @Transactional
