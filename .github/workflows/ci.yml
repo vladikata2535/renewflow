@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Build and test
+        run: mvn -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  docker-compose:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      APP: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Start stack
+        run: docker compose up --build --detach --wait --wait-timeout 300
+
+      - name: Frontend is served
+        run: curl -fsS "$APP/" | grep -q '<div id="root">'
+
+      - name: Swagger UI is served
+        run: curl -fsSL -o /dev/null http://localhost:8080/swagger-ui.html
+
+      - name: Agent completes a renewal through nginx
+        run: |
+          token=$(curl -fsS -X POST "$APP/api/v1/auth/login" -H "Content-Type: application/json" \
+            -d '{"username":"agent","password":"agent123"}' | jq -r .accessToken)
+          auth="Authorization: Bearer $token"
+          id=$(curl -fsS -X POST "$APP/api/v1/renewals" -H "$auth" -H "Content-Type: application/json" \
+            -d '{"customerId":1,"offerId":2}' | jq -r .id)
+          curl -fsS -X POST "$APP/api/v1/renewals/$id/document" -H "$auth" | jq -e '.status == "PENDING_SIGNATURE"'
+          curl -fsS "$APP/api/v1/renewals/$id/document" -H "$auth" -o contract.pdf
+          head -c 5 contract.pdf | grep -q '%PDF-'
+          curl -fsS -X POST "$APP/api/v1/renewals/$id/sign" -H "$auth" \
+            | jq -e '.status == "SIGNED" and .newContract.status == "ACTIVE"'
+
+      - name: Admin endpoints are restricted
+        run: |
+          agent=$(curl -fsS -X POST "$APP/api/v1/auth/login" -H "Content-Type: application/json" \
+            -d '{"username":"agent","password":"agent123"}' | jq -r .accessToken)
+          admin=$(curl -fsS -X POST "$APP/api/v1/auth/login" -H "Content-Type: application/json" \
+            -d '{"username":"admin","password":"admin123"}' | jq -r .accessToken)
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$APP/api/v1/admin/dashboard" -H "Authorization: Bearer $agent")" = "403"
+          curl -fsS "$APP/api/v1/admin/dashboard" -H "Authorization: Bearer $admin" | jq -e '.totals.signed >= 7'
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down --volumes
