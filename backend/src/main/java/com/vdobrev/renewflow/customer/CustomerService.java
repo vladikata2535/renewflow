@@ -2,6 +2,7 @@ package com.vdobrev.renewflow.customer;
 
 import com.vdobrev.renewflow.common.PageResponse;
 import com.vdobrev.renewflow.common.ResourceNotFoundException;
+import com.vdobrev.renewflow.contract.ContractService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -15,10 +16,12 @@ public class CustomerService {
 
     private final CustomerRepository customers;
     private final CustomerMapper mapper;
+    private final ContractService contractService;
 
-    CustomerService(CustomerRepository customers, CustomerMapper mapper) {
+    CustomerService(CustomerRepository customers, CustomerMapper mapper, ContractService contractService) {
         this.customers = customers;
         this.mapper = mapper;
+        this.contractService = contractService;
     }
 
     @Transactional(readOnly = true)
@@ -33,6 +36,12 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public Customer getCustomer(Long id) {
         return customers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Customer", id));
+    }
+
+    @Transactional(readOnly = true)
+    CustomerDetailsResponse details(Long id) {
+        var customer = getCustomer(id);
+        return new CustomerDetailsResponse(mapper.toSummary(customer), contractService.contractResponsesOf(id));
     }
 
     private Page<Customer> searchMatching(CustomerSearch search, PageRequest pageable) {
