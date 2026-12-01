@@ -62,6 +62,24 @@ public class RenewalRequest {
     protected RenewalRequest() {
     }
 
+    static RenewalRequest draft(
+            Customer customer, Contract previousContract, Offer offer, AppUser createdBy, Instant createdAt) {
+        var renewal = new RenewalRequest();
+        renewal.customer = customer;
+        renewal.previousContract = previousContract;
+        renewal.offer = offer;
+        renewal.createdBy = createdBy;
+        renewal.createdAt = createdAt;
+        renewal.status = RenewalStatus.DRAFT;
+        return renewal;
+    }
+
+    void cancel(String reason, Instant at) {
+        this.status = RenewalStatus.CANCELLED;
+        this.cancelReason = reason;
+        this.cancelledAt = at;
+    }
+
     public Long getId() {
         return id;
     }

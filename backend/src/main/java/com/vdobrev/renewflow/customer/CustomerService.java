@@ -3,6 +3,8 @@ package com.vdobrev.renewflow.customer;
 import com.vdobrev.renewflow.common.PageResponse;
 import com.vdobrev.renewflow.common.ResourceNotFoundException;
 import com.vdobrev.renewflow.contract.ContractService;
+import com.vdobrev.renewflow.renewal.RenewalMapper;
+import com.vdobrev.renewflow.renewal.RenewalRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -17,11 +19,20 @@ public class CustomerService {
     private final CustomerRepository customers;
     private final CustomerMapper mapper;
     private final ContractService contractService;
+    private final RenewalRepository renewals;
+    private final RenewalMapper renewalMapper;
 
-    CustomerService(CustomerRepository customers, CustomerMapper mapper, ContractService contractService) {
+    CustomerService(
+            CustomerRepository customers,
+            CustomerMapper mapper,
+            ContractService contractService,
+            RenewalRepository renewals,
+            RenewalMapper renewalMapper) {
         this.customers = customers;
         this.mapper = mapper;
         this.contractService = contractService;
+        this.renewals = renewals;
+        this.renewalMapper = renewalMapper;
     }
 
     @Transactional(readOnly = true)
@@ -41,7 +52,11 @@ public class CustomerService {
     @Transactional(readOnly = true)
     CustomerDetailsResponse details(Long id) {
         var customer = getCustomer(id);
-        return new CustomerDetailsResponse(mapper.toSummary(customer), contractService.contractResponsesOf(id));
+        var renewalHistory = renewals.findByCustomerIdOrderByCreatedAtDesc(id).stream()
+                .map(renewalMapper::toSummary)
+                .toList();
+        return new CustomerDetailsResponse(
+                mapper.toSummary(customer), contractService.contractResponsesOf(id), renewalHistory);
     }
 
     private Page<Customer> searchMatching(CustomerSearch search, PageRequest pageable) {
