@@ -5,6 +5,7 @@ import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
 import { CustomerDetailsPage } from './features/customers/CustomerDetailsPage';
 import { CustomersPage } from './features/customers/CustomersPage';
+import { RenewalWizardPage } from './features/renewals/RenewalWizardPage';
 
 export function App() {
   return (
@@ -15,6 +16,7 @@ export function App() {
           <Route index element={<Navigate to="/customers" replace />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="customers/:customerId" element={<CustomerDetailsPage />} />
+          <Route path="customers/:customerId/renew" element={<RenewalWizardPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

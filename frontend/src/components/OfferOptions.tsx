@@ -35,6 +35,7 @@ export function OfferOptions({ offers, selectedOfferId, onSelect }: OfferOptions
               <CardActionArea
                 role="radio"
                 aria-checked={selected}
+                aria-label={offer.name}
                 onClick={() => onSelect(offer.id)}
                 sx={{ height: '100%' }}
               >

@@ -13,7 +13,7 @@ export const queryKeys = {
     eligibility: (customerId: number) => ['customers', customerId, 'eligibility'] as const,
   },
   renewals: {
-    all: ['renewals'] as const,
+    lists: ['renewals', 'list'] as const,
     list: (params: RenewalListParams) => ['renewals', 'list', params] as const,
     details: (renewalId: number) => ['renewals', renewalId] as const,
     document: (renewalId: number, generatedAt: string | null) =>
