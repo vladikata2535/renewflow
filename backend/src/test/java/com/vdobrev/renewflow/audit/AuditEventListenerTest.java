@@ -4,11 +4,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import com.vdobrev.renewflow.auth.UserLoggedInEvent;
+import com.vdobrev.renewflow.offer.OfferChangedEvent;
 import com.vdobrev.renewflow.renewal.RenewalEvent;
 import java.util.Map;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.api.Test;
 
 class AuditEventListenerTest {
 
@@ -28,6 +29,21 @@ class AuditEventListenerTest {
         listener.on(new RenewalEvent(type, 42L, "agent", details));
 
         verify(auditService).record("agent", expectedAction, "RENEWAL", 42L, details);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "CREATED, OFFER_CREATED",
+            "UPDATED, OFFER_UPDATED",
+            "ACTIVATED, OFFER_ACTIVATED",
+            "DEACTIVATED, OFFER_DEACTIVATED"
+    })
+    void recordsEveryOfferChange(OfferChangedEvent.Type type, AuditAction expectedAction) {
+        var details = Map.<String, Object>of("name", "Nova M Loyalty 24");
+
+        listener.on(new OfferChangedEvent(type, 7L, "admin", details));
+
+        verify(auditService).record("admin", expectedAction, "OFFER", 7L, details);
     }
 
     @Test

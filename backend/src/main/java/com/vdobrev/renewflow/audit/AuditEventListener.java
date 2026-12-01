@@ -1,6 +1,7 @@
 package com.vdobrev.renewflow.audit;
 
 import com.vdobrev.renewflow.auth.UserLoggedInEvent;
+import com.vdobrev.renewflow.offer.OfferChangedEvent;
 import com.vdobrev.renewflow.renewal.RenewalEvent;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,17 @@ class AuditEventListener {
             case CANCELLED -> AuditAction.RENEWAL_CANCELLED;
         };
         auditService.record(event.actor(), action, "RENEWAL", event.renewalId(), event.details());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    void on(OfferChangedEvent event) {
+        var action = switch (event.type()) {
+            case CREATED -> AuditAction.OFFER_CREATED;
+            case UPDATED -> AuditAction.OFFER_UPDATED;
+            case ACTIVATED -> AuditAction.OFFER_ACTIVATED;
+            case DEACTIVATED -> AuditAction.OFFER_DEACTIVATED;
+        };
+        auditService.record(event.actor(), action, "OFFER", event.offerId(), event.details());
     }
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)

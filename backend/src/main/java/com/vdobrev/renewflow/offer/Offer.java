@@ -46,6 +46,26 @@ public class Offer {
     protected Offer() {
     }
 
+    Offer(Plan plan, OfferRequest request) {
+        apply(plan, request);
+    }
+
+    void apply(Plan plan, OfferRequest request) {
+        this.plan = plan;
+        this.name = request.name().strip();
+        this.durationMonths = request.durationMonths();
+        this.monthlyPrice = request.monthlyPrice();
+        this.discountPercent = request.discountPercent();
+        this.segment = request.segment();
+        this.active = request.active();
+        this.validFrom = request.validFrom();
+        this.validTo = request.validTo();
+    }
+
+    void changeActive(boolean active) {
+        this.active = active;
+    }
+
     public BigDecimal getEffectiveMonthlyPrice() {
         var remaining = HUNDRED.subtract(BigDecimal.valueOf(discountPercent));
         return monthlyPrice.multiply(remaining).divide(HUNDRED, 2, RoundingMode.HALF_UP);

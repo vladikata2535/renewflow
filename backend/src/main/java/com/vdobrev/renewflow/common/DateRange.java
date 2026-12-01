@@ -13,9 +13,13 @@ public final class DateRange {
     }
 
     public static void requireOrdered(@Nullable LocalDate from, @Nullable LocalDate to) {
+        requireOrdered(from, to, "to");
+    }
+
+    public static void requireOrdered(@Nullable LocalDate from, @Nullable LocalDate to, String field) {
         if (from != null && to != null && to.isBefore(from)) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Request validation failed",
-                    Map.of("violations", List.of(Map.of("field", "to", "message", "must not be before from"))));
+                    Map.of("violations", List.of(Map.of("field", field, "message", "must not be before the start date"))));
         }
     }
 
