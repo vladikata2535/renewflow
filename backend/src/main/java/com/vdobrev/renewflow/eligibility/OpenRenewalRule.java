@@ -1,0 +1,19 @@
+package com.vdobrev.renewflow.eligibility;
+
+import java.util.Optional;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
+@Component
+@Order(3)
+class OpenRenewalRule implements EligibilityRule {
+
+    @Override
+    public Optional<IneligibilityReason> check(EligibilityContext context) {
+        if (!context.hasOpenRenewal()) {
+            return Optional.empty();
+        }
+        return Optional.of(new IneligibilityReason(ReasonCode.RENEWAL_IN_PROGRESS,
+                "The customer already has a renewal in progress"));
+    }
+}

@@ -22,6 +22,9 @@ renewflow:
     issuer: renewflow
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:15m}
     refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:7d}
+  eligibility:
+    renewal-window-days: ${ELIGIBILITY_RENEWAL_WINDOW_DAYS:60}
+    expired-grace-days: ${ELIGIBILITY_EXPIRED_GRACE_DAYS:90}
 
 management:
   endpoints:

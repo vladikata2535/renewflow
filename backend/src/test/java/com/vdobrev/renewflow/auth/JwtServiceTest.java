@@ -27,7 +27,8 @@ class JwtServiceTest {
             new SecretKeySpec("unit-test-jwt-secret-0123456789abcdef".getBytes(UTF_8), "HmacSHA256");
     private static final RenewflowProperties PROPERTIES = new RenewflowProperties(
             new RenewflowProperties.Jwt("unit-test-jwt-secret-0123456789abcdef", "renewflow",
-                    Duration.ofMinutes(15), Duration.ofDays(7)));
+                    Duration.ofMinutes(15), Duration.ofDays(7)),
+            new RenewflowProperties.Eligibility(60, 90));
 
     private final AppUser agent = agent();
 
